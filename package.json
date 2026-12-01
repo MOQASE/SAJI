@@ -1,0 +1,118 @@
+{
+  "name": "seema-journal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "اليومية الإلكترونية — سيما للطباعة | نظام يومية مالية مكتبي (Electron + TypeScript + SQLite) بمعمارية Client/Server عبر LAN",
+  "author": "طور حصرياً لسيما للطباعة",
+  "license": "UNLICENSED",
+  "main": "packages/desktop/dist/main.js",
+  "workspaces": [
+    "packages/shared",
+    "packages/report-engine",
+    "packages/core",
+    "packages/server",
+    "packages/desktop",
+    "packages/renderer"
+  ],
+  "scripts": {
+    "build:libs": "tsc -b packages/shared packages/report-engine packages/core packages/server packages/desktop",
+    "build:renderer": "npm run build -w @seema/renderer",
+    "build": "npm run build:libs && npm run build:renderer",
+    "dev:server": "npm run dev -w @seema/server",
+    "dev:renderer": "npm run dev -w @seema/renderer",
+    "dev": "concurrently -n server,renderer -c cyan,magenta \"npm:dev:server\" \"npm:dev:renderer\"",
+    "start:desktop": "npm run build && electron .",
+    "seed": "node --enable-source-maps packages/server/dist/bin/seed.js",
+    "test": "node tests/run-all.js",
+    "dist:win": "npm run build && electron-builder --win --x64",
+    "typecheck": "tsc -b --force packages/shared packages/report-engine packages/core packages/server packages/desktop && npm run typecheck -w @seema/renderer",
+    "postinstall": "electron-builder install-app-deps || true",
+    "rebuild:native": "electron-rebuild -f -w better-sqlite3"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.11",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/node": "^20.14.0",
+    "concurrently": "^9.1.0",
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8",
+    "jsdom": "^29.1.1",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.5.0",
+    "cors": "^2.8.5",
+    "express": "^4.21.1"
+  },
+  "build": {
+    "appId": "com.seema.journal",
+    "productName": "اليومية الإلكترونية",
+    "directories": {
+      "output": "release",
+      "buildResources": "assets"
+    },
+    "files": [
+      "packages/desktop/dist/**",
+      "packages/core/dist/**",
+      "packages/server/dist/**",
+      "packages/shared/dist/**",
+      "packages/report-engine/dist/**",
+      "packages/renderer/dist/**",
+      "assets/**",
+      "scripts/*.ps1",
+      "package.json",
+      "!**/*.map",
+      "node_modules/**"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "SeemaJournal-Setup-${version}.exe",
+      "icon": "assets/icon.ico",
+      "requestedExecutionLevel": "asInvoker"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": true,
+      "allowToChangeInstallationDirectory": true,
+      "include": "scripts/installer.nsh",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "اليومية الإلكترونية",
+      "installerLanguages": [
+        "ar_SA",
+        "en_US"
+      ],
+      "language": "1025",
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true
+    },
+    "icon": "assets/icon.ico",
+    "asar": false,
+    "asarUnpack": [
+      "**/node_modules/better-sqlite3/**",
+      "**/node_modules/bindings/**",
+      "**/node_modules/file-uri-to-path/**",
+      "**/node_modules/@mapbox/node-pre-gyp/**",
+      "**/node_modules/node-gyp-build/**"
+    ],
+    "extraResources": [
+      {
+        "from": "scripts",
+        "to": "scripts",
+        "filter": [
+          "*.ps1"
+        ]
+      }
+    ],
+    "npmRebuild": true
+  }
+}
